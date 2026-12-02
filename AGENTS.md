@@ -1,26 +1,12 @@
-# CLAUDE.md
+# llm
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## Где работать
 
 Библиотека `github.com/lllypuk/llm` — вызов модели, распознавание речи и текста одним контрактом поверх
 нескольких поставщиков. Поведение клиента (классы отказа, срок на попытку, расход, маршруты) описано в
 `README.md` — он и есть спецификация; правка поведения правит и его, и `CHANGELOG.md`.
 
-## Команды
-
-```sh
-go vet ./...
-go test -race ./...                          # включает TestLiveBuild: вложенный go test -tags live без сети
-go test -race -tags live ./cmd/llmcheck      # тесты llmcheck напрямую
-go test -race -run TestName ./gigachat       # один тест
-golangci-lint run --build-tags=live          # v2.14.0, как в CI; локально может не стоять:
-go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 run --build-tags=live
-```
-
-Без `--build-tags=live` линтер не видит `cmd/llmcheck` — код команды под тегом `live`.
-`go run -tags live ./cmd/llmcheck` ходит в сеть на деньги аккаунта; запускать только по просьбе.
-
-## Устройство
+## Правила работы
 
 - Корень — три независимых контракта плеча: `Provider` (чат, `llm.go`), `Transcriber` (`speech.go`),
   `Recognizer` (`ocr.go`), у каждого свой маршрут (`router.go`, `speech_route.go`, `ocr_route.go`).
@@ -44,7 +30,7 @@ go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 run --buil
 `pricing`, подкоманду или проверку в `cmd/llmcheck`, README и CHANGELOG. Образец такого среза — план
 `docs/plans/completed/20260925-ocr-route.md`.
 
-## Процесс
+### Выпуск и совместимость
 
 - Планы — `docs/plans/`, выполненные уезжают в `completed/`. Релиз — секция версии в `CHANGELOG.md`;
   тег ставит диспетчер после мержа, не воркер.
@@ -52,3 +38,17 @@ go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 run --buil
   нет подраздела.
 - Линтер — общий конфиг библиотек `lllypuk` без проектных исключений: правится код, а не
   `.golangci.yml`. В нём запрещены `log` вне `main.go` и `math/rand` вне тестов.
+
+## Проверки
+
+```sh
+go vet ./...
+go test -race ./...                          # включает TestLiveBuild: вложенный go test -tags live без сети
+go test -race -tags live ./cmd/llmcheck      # тесты llmcheck напрямую
+go test -race -run TestName ./gigachat       # один тест
+golangci-lint run --build-tags=live          # v2.14.0, как в CI; локально может не стоять:
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 run --build-tags=live
+```
+
+Без `--build-tags=live` линтер не видит `cmd/llmcheck` — код команды под тегом `live`.
+`go run -tags live ./cmd/llmcheck` ходит в сеть на деньги аккаунта; запускать только по просьбе.
